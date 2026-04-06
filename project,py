@@ -1,0 +1,65 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+# Load dataset
+data = pd.read_csv("air_quality_data.csv")
+# Display dataset
+print("Dataset Preview:\n", data.head())
+# Features and Target
+X = data[['PM2.5', 'PM10', 'NO2', 'SO2', 'CO', 'Temperature', 'Humidity']]
+y = data['AQI']
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+# Train model
+model = LinearRegression()
+model.fit(X_train, y_train)
+# Predictions
+predictions = model.predict(X_test)
+# Compare actual vs predicted
+result = pd.DataFrame({'Actual AQI': y_test, 'Predicted AQI': predictions})
+print("\nActual vs Predicted:\n", result)
+# Model coefficients
+print("\nModel Coefficients:\n", model.coef_)
+# Identify pollution hotspot
+max_aqi = data['AQI'].max()
+hotspot = data[data['AQI'] == max_aqi]['City'].values[0]
+print("\nMost Polluted City:", hotspot)
+# ---------------- GRAPH 1 ----------------
+# AQI comparison
+plt.figure()
+plt.bar(data['City'], data['AQI'])
+plt.xticks(rotation=45)
+plt.xlabel("City")
+plt.ylabel("AQI")
+plt.title("City-wise AQI Comparison")
+plt.show()
+
+# ---------------- GRAPH 2 ----------------
+# PM2.5 vs AQI
+plt.figure()
+plt.scatter(data['PM2.5'], data['AQI'])
+plt.xlabel("PM2.5")
+plt.ylabel("AQI")
+plt.title("PM2.5 vs AQI")
+plt.show()
+
+# ---------------- GRAPH 3 ----------------
+# Temperature vs AQI
+plt.figure()
+plt.scatter(data['Temperature'], data['AQI'])
+plt.xlabel("Temperature")
+plt.ylabel("AQI")
+plt.title("Temperature vs AQI")
+plt.show()
+
+# ---------------- HEATMAP ----------------
+# Correlation heatmap
+plt.figure()
+corr = data.corr()
+sns.heatmap(corr, annot=True)
+plt.title("Correlation Heatmap")
+plt.show()
+
+
